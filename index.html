@@ -1,0 +1,333 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <!-- Définition de l'encodage UTF-8 pour supporter correctement les caractères accentués. -->
+  <meta charset="UTF-8">
+  <!-- Permet un rendu responsive correct sur mobile/tablette. -->
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <!-- Titre affiché dans l'onglet du navigateur. -->
+  <title>Galerie produits HTML5 + Tailwind</title>
+
+  <!-- Chargement de Tailwind CSS via CDN (aucune installation locale nécessaire). -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <style>
+    /* --------------------------------------------------------------------------
+       VARIABLES DE COULEUR
+       --------------------------------------------------------------------------
+       Ces variables centralisent les couleurs de l'interface.
+       Le JavaScript met à jour ces variables pour basculer entre thème clair/sombre.
+    */
+    :root {
+      --color-bg: #f3f4f6;
+      --color-surface: #ffffff;
+      --color-text: #111827;
+      --color-muted: #6b7280;
+      --color-accent: #2563eb;
+      --color-accent-hover: #1d4ed8;
+      --color-ring: rgba(37, 99, 235, 0.3);
+      --card-shadow: 0 10px 24px rgba(15, 23, 42, 0.08);
+      --card-shadow-hover: 0 16px 34px rgba(15, 23, 42, 0.16);
+    }
+
+    /* --------------------------------------------------------------------------
+       STYLE GLOBAL
+       --------------------------------------------------------------------------
+       On combine Tailwind (classes utilitaires) + quelques règles custom basées
+       sur les variables ci-dessus.
+    */
+    body {
+      background-color: var(--color-bg);
+      color: var(--color-text);
+      transition: background-color 0.35s ease, color 0.35s ease;
+    }
+
+    /* --------------------------------------------------------------------------
+       ANIMATION D'APPARITION AU CHARGEMENT
+       --------------------------------------------------------------------------
+       La classe .page-fade-in est appliquée au conteneur principal.
+       L'animation fait passer l'opacité de 0 à 1 + un léger décalage vertical.
+    */
+    @keyframes pageFadeIn {
+      from {
+        opacity: 0;
+        transform: translateY(10px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    .page-fade-in {
+      animation: pageFadeIn 700ms ease-out both;
+    }
+
+    /* --------------------------------------------------------------------------
+       CARTES PRODUIT
+       --------------------------------------------------------------------------
+       Effet de survol fluide demandé :
+       - légère élévation (translateY)
+       - ombre plus marquée
+       - transition douce
+    */
+    .product-card {
+      background-color: var(--color-surface);
+      box-shadow: var(--card-shadow);
+      transition:
+        transform 260ms ease,
+        box-shadow 260ms ease,
+        background-color 260ms ease;
+    }
+
+    .product-card:hover {
+      transform: translateY(-6px);
+      box-shadow: var(--card-shadow-hover);
+    }
+
+    /* Couleurs de texte secondaires liées au thème actif. */
+    .product-muted {
+      color: var(--color-muted);
+    }
+
+    /* Bouton principal (Ajout panier) piloté par variables CSS. */
+    .product-button {
+      background-color: var(--color-accent);
+      transition: background-color 220ms ease, transform 220ms ease;
+    }
+
+    .product-button:hover {
+      background-color: var(--color-accent-hover);
+      transform: translateY(-1px);
+    }
+
+    /* Bouton de bascule du thème avec anneau de focus accessible. */
+    .theme-toggle {
+      border: 1px solid color-mix(in srgb, var(--color-text) 15%, transparent);
+      background-color: var(--color-surface);
+      color: var(--color-text);
+      transition: background-color 0.35s ease, color 0.35s ease, border-color 0.35s ease;
+    }
+
+    .theme-toggle:focus-visible {
+      outline: 3px solid var(--color-ring);
+      outline-offset: 2px;
+    }
+  </style>
+</head>
+<body class="min-h-screen">
+  <!--
+    CONTENEUR PRINCIPAL
+    - `page-fade-in` active l'animation d'apparition au chargement.
+    - Les classes Tailwind gèrent largeur max, centrage et espacements.
+  -->
+  <div class="page-fade-in mx-auto max-w-6xl px-4 py-10 sm:px-6 lg:px-8">
+    <!--
+      EN-TÊTE
+      - Titre de la page
+      - Bouton de bascule de thème (clair/sombre)
+    -->
+    <header class="mb-8 flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+      <h1 class="text-3xl font-bold tracking-tight sm:text-4xl">
+        Galerie de Produits
+      </h1>
+
+      <!--
+        Bouton piloté en JavaScript :
+        - `id="themeToggle"` : cible l'élément dans le script
+        - `aria-pressed` : indique l'état ON/OFF pour l'accessibilité
+      -->
+      <button
+        id="themeToggle"
+        class="theme-toggle inline-flex items-center justify-center rounded-xl px-4 py-2 text-sm font-semibold"
+        type="button"
+        aria-pressed="false"
+      >
+        Passer en mode sombre
+      </button>
+    </header>
+
+    <!--
+      SECTION PRINCIPALE
+      - Utilisation d'une grille responsive Tailwind :
+        1 colonne en mobile, 2 en tablette, 3 en desktop.
+    -->
+    <main class="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3" aria-label="Galerie de 3 cartes produits">
+      <!-- CARTE PRODUIT 1 -->
+      <article class="product-card overflow-hidden rounded-2xl">
+        <img
+          src="https://images.unsplash.com/photo-1542291026-7eec264c27ff?auto=format&fit=crop&w=900&q=80"
+          alt="Chaussures de sport rouges"
+          class="h-52 w-full object-cover"
+        >
+        <div class="space-y-3 p-5">
+          <h2 class="text-xl font-semibold">Sneakers Sprint X</h2>
+          <p class="product-muted text-sm leading-relaxed">
+            Chaussures légères et respirantes, parfaites pour la marche et les entraînements.
+          </p>
+          <p class="text-lg font-bold">79,99 EUR</p>
+          <button class="product-button w-full rounded-xl px-4 py-2 text-sm font-semibold text-white" type="button">
+            Ajouter au panier
+          </button>
+        </div>
+      </article>
+
+      <!-- CARTE PRODUIT 2 -->
+      <article class="product-card overflow-hidden rounded-2xl">
+        <img
+          src="https://images.unsplash.com/photo-1523275335684-37898b6baf30?auto=format&fit=crop&w=900&q=80"
+          alt="Montre moderne en acier"
+          class="h-52 w-full object-cover"
+        >
+        <div class="space-y-3 p-5">
+          <h2 class="text-xl font-semibold">Montre Urban Steel</h2>
+          <p class="product-muted text-sm leading-relaxed">
+            Montre élégante avec cadran minimaliste et bracelet acier inoxydable.
+          </p>
+          <p class="text-lg font-bold">129,00 EUR</p>
+          <button class="product-button w-full rounded-xl px-4 py-2 text-sm font-semibold text-white" type="button">
+            Ajouter au panier
+          </button>
+        </div>
+      </article>
+
+      <!-- CARTE PRODUIT 3 -->
+      <article class="product-card overflow-hidden rounded-2xl">
+        <img
+          src="https://images.unsplash.com/photo-1491553895911-0055eca6402d?auto=format&fit=crop&w=900&q=80"
+          alt="Casque audio noir"
+          class="h-52 w-full object-cover"
+        >
+        <div class="space-y-3 p-5">
+          <h2 class="text-xl font-semibold">Casque Audio Pulse</h2>
+          <p class="product-muted text-sm leading-relaxed">
+            Casque circum-auriculaire confortable avec un son immersif et équilibré.
+          </p>
+          <p class="text-lg font-bold">59,90 EUR</p>
+          <button class="product-button w-full rounded-xl px-4 py-2 text-sm font-semibold text-white" type="button">
+            Ajouter au panier
+          </button>
+        </div>
+      </article>
+    </main>
+  </div>
+
+  <script>
+    /*
+      ==========================================================================
+      BASCULE DE THÈME CLAIR / SOMBRE
+      ==========================================================================
+      Objectif :
+      - Modifier les variables CSS définies sur :root
+      - Faire évoluer instantanément les couleurs de l'interface
+      - Mettre à jour le texte + l'état ARIA du bouton
+    */
+
+    // Récupération de la racine du document pour écrire les variables CSS.
+    const root = document.documentElement;
+
+    // Récupération du bouton de thème.
+    const themeToggleButton = document.getElementById("themeToggle");
+
+    /*
+      Clé utilisée dans localStorage pour mémoriser le choix utilisateur.
+      La valeur sauvegardée sera "light" ou "dark".
+    */
+    const themeStorageKey = "preferred-theme";
+
+    // État courant du thème : false = clair, true = sombre.
+    let isDarkTheme = false;
+
+    // Palette du thème clair.
+    const lightTheme = {
+      "--color-bg": "#f3f4f6",
+      "--color-surface": "#ffffff",
+      "--color-text": "#111827",
+      "--color-muted": "#6b7280",
+      "--color-accent": "#2563eb",
+      "--color-accent-hover": "#1d4ed8",
+      "--color-ring": "rgba(37, 99, 235, 0.3)",
+      "--card-shadow": "0 10px 24px rgba(15, 23, 42, 0.08)",
+      "--card-shadow-hover": "0 16px 34px rgba(15, 23, 42, 0.16)"
+    };
+
+    // Palette du thème sombre.
+    const darkTheme = {
+      "--color-bg": "#0b1120",
+      "--color-surface": "#111827",
+      "--color-text": "#f3f4f6",
+      "--color-muted": "#9ca3af",
+      "--color-accent": "#3b82f6",
+      "--color-accent-hover": "#60a5fa",
+      "--color-ring": "rgba(96, 165, 250, 0.35)",
+      "--card-shadow": "0 10px 28px rgba(0, 0, 0, 0.45)",
+      "--card-shadow-hover": "0 18px 36px rgba(0, 0, 0, 0.58)"
+    };
+
+    /*
+      Fonction utilitaire :
+      Applique chaque variable de la palette au :root.
+      Exemple : root.style.setProperty("--color-bg", "#0b1120")
+    */
+    function applyThemeVariables(themeObject) {
+      Object.entries(themeObject).forEach(([cssVariableName, cssVariableValue]) => {
+        root.style.setProperty(cssVariableName, cssVariableValue);
+      });
+    }
+
+    /*
+      Fonction de rendu de l'UI selon l'état du thème :
+      - applique la palette correspondante
+      - met à jour le libellé du bouton
+      - met à jour aria-pressed pour l'accessibilité
+    */
+    function renderTheme() {
+      if (isDarkTheme) {
+        applyThemeVariables(darkTheme);
+        themeToggleButton.textContent = "Passer en mode clair";
+        themeToggleButton.setAttribute("aria-pressed", "true");
+      } else {
+        applyThemeVariables(lightTheme);
+        themeToggleButton.textContent = "Passer en mode sombre";
+        themeToggleButton.setAttribute("aria-pressed", "false");
+      }
+    }
+
+    /*
+      Fonction de persistance :
+      - enregistre le thème courant dans localStorage
+      - permet de conserver le choix après rechargement de la page
+    */
+    function persistThemePreference() {
+      const themeValue = isDarkTheme ? "dark" : "light";
+      localStorage.setItem(themeStorageKey, themeValue);
+    }
+
+    /*
+      Fonction de restauration :
+      - lit la préférence enregistrée dans localStorage
+      - applique cette préférence dans l'état JS avant le premier rendu
+      - si rien n'est stocké, on reste sur le thème clair par défaut
+    */
+    function restoreThemePreference() {
+      const savedTheme = localStorage.getItem(themeStorageKey);
+      isDarkTheme = savedTheme === "dark";
+    }
+
+    /*
+      Écouteur de clic :
+      - inverse l'état courant
+      - relance le rendu pour refléter le nouveau thème
+    */
+    themeToggleButton.addEventListener("click", () => {
+      isDarkTheme = !isDarkTheme;
+      renderTheme();
+      persistThemePreference();
+    });
+
+    // Initialisation au chargement : restauration puis rendu.
+    restoreThemePreference();
+    renderTheme();
+  </script>
+</body>
+</html>
